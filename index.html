@@ -1,0 +1,1077 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaWatch — Patient Safety Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy2: #122847;
+    --blue: #1A5FDB;
+    --blue-light: #3B82F6;
+    --teal: #0D9488;
+    --teal-light: #14B8A6;
+    --amber: #D97706;
+    --red: #DC2626;
+    --red-soft: #FEE2E2;
+    --green: #059669;
+    --green-soft: #D1FAE5;
+    --gray50: #F8FAFC;
+    --gray100: #F1F5F9;
+    --gray200: #E2E8F0;
+    --gray300: #CBD5E1;
+    --gray400: #94A3B8;
+    --gray500: #64748B;
+    --gray600: #475569;
+    --gray700: #334155;
+    --text: #0F172A;
+    --card: #FFFFFF;
+    --sidebar-w: 240px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 14px; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray50);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 0;
+    overflow-y: auto;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .brand-name {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+  .brand-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .sidebar-section {
+    padding: 16px 12px 8px;
+  }
+  .sidebar-label {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: var(--blue); color: #fff; }
+  .nav-icon { width: 16px; text-align: center; font-size: 14px; }
+
+  .project-pill {
+    margin: 8px 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .project-pill:hover { background: rgba(255,255,255,0.09); }
+  .project-pill.active { border-color: var(--blue-light); background: rgba(26,95,219,0.15); }
+  .project-pill-name { font-size: 12px; color: #fff; font-weight: 500; }
+  .project-pill-meta { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .project-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal-light);
+    margin-right: 5px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .add-btn {
+    margin: 8px 12px 16px;
+    background: none;
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 8px;
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 8px 12px;
+    cursor: pointer;
+    width: calc(100% - 24px);
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .add-btn:hover { border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.7); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--gray200);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .page-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+  .badge-live { background: #DCFCE7; color: #15803D; }
+  .badge-warn { background: #FEF3C7; color: #B45309; }
+  .badge-alert { background: #FEE2E2; color: #B91C1C; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .time-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gray400);
+    background: var(--gray100);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── CONTENT AREA ── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── VIEWS ── */
+  .view { display: none; flex-direction: column; gap: 16px; }
+  .view.active { display: flex; }
+
+  /* ── STAT ROW ── */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--gray200);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 11px; color: var(--gray500); font-weight: 500; margin-bottom: 6px; }
+  .stat-val { font-size: 26px; font-weight: 600; color: var(--text); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--gray400); margin-top: 4px; }
+  .stat-up { color: var(--red); }
+  .stat-down { color: var(--green); }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--gray200);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--gray100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .card-sub { font-size: 11px; color: var(--gray400); margin-top: 1px; }
+  .card-body { padding: 14px 16px; }
+
+  /* ── CHART SVG ── */
+  .chart-wrap { padding: 8px 16px 14px; }
+
+  /* ── SIGNAL FEED ── */
+  .feed-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gray100);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-item:hover { background: var(--gray50); }
+  .feed-source {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; margin-top: 1px;
+  }
+  .src-x { background: #000; color: #fff; }
+  .src-reddit { background: #FF4500; color: #fff; }
+  .src-quora { background: #A82400; color: #fff; }
+  .feed-body { flex: 1; min-width: 0; }
+  .feed-text { font-size: 12px; color: var(--gray700); line-height: 1.5; }
+  .feed-text em { font-style: normal; background: #FEF9C3; color: #713F12; padding: 0 2px; border-radius: 2px; }
+  .feed-meta { display: flex; align-items: center; gap: 8px; margin-top: 5px; flex-wrap: wrap; }
+  .feed-time { font-size: 10px; color: var(--gray400); font-family: 'DM Mono', monospace; }
+  .tag {
+    font-size: 10px; font-weight: 500;
+    padding: 2px 7px; border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+  .tag-adverse { background: #FEE2E2; color: #991B1B; }
+  .tag-neg { background: #FEF3C7; color: #92400E; }
+  .tag-neu { background: var(--gray100); color: var(--gray600); }
+  .tag-pos { background: #D1FAE5; color: #065F46; }
+  .tag-entity { background: #EDE9FE; color: #5B21B6; }
+  .conf { font-size: 10px; color: var(--gray400); display: flex; align-items: center; gap: 3px; }
+  .conf-bar { width: 32px; height: 3px; background: var(--gray200); border-radius: 2px; overflow: hidden; }
+  .conf-fill { height: 100%; border-radius: 2px; background: var(--blue-light); }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner {
+    background: #FFF5F5;
+    border: 1px solid #FECACA;
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; }
+  .alert-title { font-size: 13px; font-weight: 600; color: var(--red); }
+  .alert-body { font-size: 12px; color: var(--gray600); margin-top: 2px; line-height: 1.5; }
+  .alert-meta { font-size: 10px; color: var(--gray400); margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+  /* ── ENTITY PILLS ── */
+  .entity-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; }
+  .entity-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--gray50);
+    border: 1px solid var(--gray200);
+    border-radius: 20px;
+    padding: 4px 10px 4px 6px;
+    font-size: 11px;
+    color: var(--gray700);
+  }
+  .entity-count {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── SOURCE STATUS ── */
+  .source-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--gray100);
+  }
+  .source-row:last-child { border-bottom: none; }
+  .source-icon { font-size: 14px; width: 20px; text-align: center; }
+  .source-name { font-size: 12px; font-weight: 500; flex: 1; }
+  .source-count { font-size: 11px; color: var(--gray500); font-family: 'DM Mono', monospace; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-live { background: var(--teal-light); animation: pulse 2s infinite; }
+  .dot-ok { background: var(--teal); }
+  .dot-warn { background: var(--amber); }
+
+  /* ── TIMELINE CHART ── */
+  .timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16px 4px;
+    font-size: 10px;
+    color: var(--gray400);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── PROJECT SETUP VIEW ── */
+  .setup-form { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--gray600); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input {
+    border: 1px solid var(--gray200);
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border 0.15s;
+  }
+  .form-input:focus { border-color: var(--blue-light); }
+  .keyword-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1px solid var(--gray200); border-radius: 7px; min-height: 42px; cursor: text; }
+  .kw-tag {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    display: flex; align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+  .kw-tag:hover { background: var(--blue); }
+  .source-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--gray200); border-radius: 7px; cursor: pointer; }
+  .source-check input { accent-color: var(--blue); width: 14px; height: 14px; cursor: pointer; }
+  .source-check-label { font-size: 12px; color: var(--text); }
+  .source-check-meta { font-size: 10px; color: var(--gray400); margin-left: auto; }
+  .latency-btns { display: flex; gap: 6px; }
+  .lat-btn {
+    flex: 1; padding: 7px; border: 1px solid var(--gray200);
+    border-radius: 7px; background: none; font-family: 'DM Sans', sans-serif;
+    font-size: 12px; color: var(--gray600); cursor: pointer; transition: all 0.15s;
+  }
+  .lat-btn.sel { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .submit-btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .submit-btn:hover { background: var(--blue-light); }
+
+  /* ── AGENTIC PANEL ── */
+  .agent-panel {
+    background: linear-gradient(135deg, #0B1F3A 0%, #122847 100%);
+    border-radius: 10px;
+    padding: 20px;
+    color: #fff;
+  }
+  .agent-title {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 300;
+    margin-bottom: 4px;
+  }
+  .agent-sub { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 16px; }
+  .agent-input-row { display: flex; gap: 8px; }
+  .agent-input {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: #fff;
+    outline: none;
+  }
+  .agent-input::placeholder { color: rgba(255,255,255,0.3); }
+  .agent-input:focus { border-color: var(--blue-light); }
+  .agent-btn {
+    background: var(--blue);
+    border: none;
+    border-radius: 7px;
+    padding: 9px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .agent-btn:hover { background: var(--blue-light); }
+  .agent-steps { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .agent-step {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .agent-step.done { color: var(--teal-light); }
+  .agent-step.running { color: #fff; }
+  .step-icon { font-size: 13px; width: 16px; text-align: center; }
+  .spinner {
+    width: 12px; height: 12px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── SENTIMENT CHART ── */
+  .sent-bars { padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .sent-row { display: flex; align-items: center; gap: 10px; }
+  .sent-label { font-size: 11px; color: var(--gray600); width: 72px; flex-shrink: 0; }
+  .sent-track { flex: 1; height: 6px; background: var(--gray100); border-radius: 3px; overflow: hidden; }
+  .sent-fill { height: 100%; border-radius: 3px; }
+  .fill-neg { background: #F87171; }
+  .fill-neu { background: var(--gray300); }
+  .fill-pos { background: #34D399; }
+  .sent-pct { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--gray500); width: 28px; text-align: right; }
+
+  /* ── RESPONSIVE SCROLL ── */
+  .scroll-x { overflow-x: auto; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--gray200); padding: 0 16px; }
+  .tab {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray500);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab:hover:not(.active) { color: var(--gray700); }
+
+  /* animation on load */
+  .stat-card, .card, .alert-banner, .agent-panel {
+    animation: fadeUp 0.3s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.1s; }
+  .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .stat-card:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name">PharmaWatch</div>
+    <div class="brand-sub">Patient Safety Intelligence</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <div class="nav-item active" onclick="showView('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showView('feed')">
+      <span class="nav-icon">📡</span> Signal Feed
+    </div>
+    <div class="nav-item" onclick="showView('setup')">
+      <span class="nav-icon">⚙️</span> New Project
+    </div>
+    <div class="nav-item" onclick="showView('agent')">
+      <span class="nav-icon">✦</span> Add Source (AI)
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Active Projects</div>
+    <div class="project-pill active" onclick="showView('dashboard')">
+      <div class="project-pill-name"><span class="project-dot"></span>Ozempic Watch</div>
+      <div class="project-pill-meta">3 sources · Real-time</div>
+    </div>
+    <div class="project-pill" onclick="showView('dashboard')">
+      <div class="project-pill-name">Aspirin Safety</div>
+      <div class="project-pill-meta">2 sources · Daily</div>
+    </div>
+    <div class="project-pill" onclick="showView('dashboard')">
+      <div class="project-pill-name">Metformin Monitor</div>
+      <div class="project-pill-meta">2 sources · Weekly</div>
+    </div>
+  </div>
+
+  <button class="add-btn" onclick="showView('setup')">+ New Project</button>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="page-title">Ozempic Watch — Dashboard</div>
+      <span class="badge badge-alert" id="alert-badge">⚠ 2 Safety Signals</span>
+    </div>
+    <div class="topbar-right">
+      <div class="time-chip" id="clock">--:--:--</div>
+      <div class="avatar">GH</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── DASHBOARD VIEW ── -->
+    <div class="view active" id="view-dashboard">
+
+      <!-- Alert Banner -->
+      <div class="alert-banner">
+        <div class="alert-icon">🚨</div>
+        <div>
+          <div class="alert-title">Safety Signal Detected — Pancreatitis (Ozempic)</div>
+          <div class="alert-body">Unusual spike in posts mentioning pancreatitis symptoms in association with Ozempic/semaglutide across Reddit and X. 34 posts in the last 6 hours — 4.2× baseline. Confidence: 87%.</div>
+          <div class="alert-meta">Detected 14 mins ago · Sources: Reddit (r/diabetes), X/Twitter · Action required</div>
+        </div>
+      </div>
+
+      <!-- Stat Row -->
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-label">Posts Collected (24h)</div>
+          <div class="stat-val">4,821</div>
+          <div class="stat-sub stat-up">↑ 18% vs yesterday</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Safety Signals</div>
+          <div class="stat-val" style="color:var(--red)">2</div>
+          <div class="stat-sub stat-up">↑ New in last 6h</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overall Sentiment</div>
+          <div class="stat-val" style="color:var(--amber)">−0.42</div>
+          <div class="stat-sub">Trending negative</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Sources</div>
+          <div class="stat-val" style="color:var(--teal)">3</div>
+          <div class="stat-sub stat-down">All healthy ✓</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-3">
+        <!-- Timeline chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Signal Timeline — Last 7 Days</div>
+              <div class="card-sub">Posts mentioning adverse events · Ozempic</div>
+            </div>
+            <span class="badge badge-warn">Spike today</span>
+          </div>
+          <div class="chart-wrap">
+            <svg width="100%" viewBox="0 0 460 120" style="display:block">
+              <!-- Grid lines -->
+              <line x1="0" y1="20" x2="460" y2="20" stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="0" y1="50" x2="460" y2="50" stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="0" y1="80" x2="460" y2="80" stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="0" y1="110" x2="460" y2="110" stroke="#E2E8F0" stroke-width="1"/>
+              <!-- Y labels -->
+              <text x="0" y="23" font-size="9" fill="#94A3B8" font-family="DM Mono">40</text>
+              <text x="0" y="53" font-size="9" fill="#94A3B8" font-family="DM Mono">25</text>
+              <text x="0" y="83" font-size="9" fill="#94A3B8" font-family="DM Mono">10</text>
+              <!-- Area fill -->
+              <defs>
+                <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1A5FDB" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#1A5FDB" stop-opacity="0.01"/>
+                </linearGradient>
+                <linearGradient id="areaR" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#DC2626" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#DC2626" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <!-- Normal line area -->
+              <path d="M30,88 L95,82 L160,78 L225,72 L290,75 L355,70 L420,15 L420,110 L30,110 Z"
+                    fill="url(#areaR)" />
+              <!-- Line -->
+              <polyline points="30,88 95,82 160,78 225,72 290,75 355,70 420,15"
+                        fill="none" stroke="#DC2626" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+              <!-- Spike dot -->
+              <circle cx="420" cy="15" r="4" fill="#DC2626"/>
+              <circle cx="420" cy="15" r="8" fill="#DC2626" fill-opacity="0.2"/>
+              <!-- Baseline dots -->
+              <circle cx="30" cy="88" r="3" fill="#1A5FDB"/>
+              <circle cx="95" cy="82" r="3" fill="#1A5FDB"/>
+              <circle cx="160" cy="78" r="3" fill="#1A5FDB"/>
+              <circle cx="225" cy="72" r="3" fill="#1A5FDB"/>
+              <circle cx="290" cy="75" r="3" fill="#1A5FDB"/>
+              <circle cx="355" cy="70" r="3" fill="#1A5FDB"/>
+            </svg>
+            <div class="timeline-labels">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Today</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right panel: sentiment + sources -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <!-- Sentiment -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Sentiment Breakdown</div>
+            </div>
+            <div class="sent-bars">
+              <div class="sent-row">
+                <div class="sent-label">Negative</div>
+                <div class="sent-track"><div class="sent-fill fill-neg" style="width:62%"></div></div>
+                <div class="sent-pct">62%</div>
+              </div>
+              <div class="sent-row">
+                <div class="sent-label">Neutral</div>
+                <div class="sent-track"><div class="sent-fill fill-neu" style="width:27%"></div></div>
+                <div class="sent-pct">27%</div>
+              </div>
+              <div class="sent-row">
+                <div class="sent-label">Positive</div>
+                <div class="sent-track"><div class="sent-fill fill-pos" style="width:11%"></div></div>
+                <div class="sent-pct">11%</div>
+              </div>
+            </div>
+          </div>
+          <!-- Sources -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Source Status</div></div>
+            <div class="source-row">
+              <div class="status-dot dot-live"></div>
+              <div class="source-icon">𝕏</div>
+              <div class="source-name">X / Twitter</div>
+              <div class="source-count">2,341 posts</div>
+            </div>
+            <div class="source-row">
+              <div class="status-dot dot-ok"></div>
+              <div class="source-icon">🔴</div>
+              <div class="source-name">Reddit</div>
+              <div class="source-count">1,892 posts</div>
+            </div>
+            <div class="source-row">
+              <div class="status-dot dot-ok"></div>
+              <div class="source-icon">🔷</div>
+              <div class="source-name">Quora</div>
+              <div class="source-count">588 posts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entities + Feed preview -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Top Extracted Entities</div>
+            <div class="card-sub">Drugs · Symptoms · Conditions</div>
+          </div>
+          <div class="entity-list">
+            <div class="entity-pill"><span class="entity-count">842</span> Ozempic</div>
+            <div class="entity-pill"><span class="entity-count">671</span> semaglutide</div>
+            <div class="entity-pill"><span class="entity-count" style="background:#DC2626">341</span> pancreatitis</div>
+            <div class="entity-pill"><span class="entity-count">298</span> nausea</div>
+            <div class="entity-pill"><span class="entity-count">247</span> weight loss</div>
+            <div class="entity-pill"><span class="entity-count">189</span> hair loss</div>
+            <div class="entity-pill"><span class="entity-count">156</span> vomiting</div>
+            <div class="entity-pill"><span class="entity-count">134</span> fatigue</div>
+            <div class="entity-pill"><span class="entity-count">98</span> gastroparesis</div>
+            <div class="entity-pill"><span class="entity-count">76</span> type 2 diabetes</div>
+            <div class="entity-pill"><span class="entity-count">54</span> diarrhea</div>
+            <div class="entity-pill"><span class="entity-count">41</span> injection site</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Signals</div></div>
+          <div class="feed-item">
+            <div class="feed-source src-reddit">r/</div>
+            <div class="feed-body">
+              <div class="feed-text">Been on <em>Ozempic</em> for 3 months. Now experiencing severe <em>pancreatitis</em> — hospitalized twice. Doctor says it may be connected.</div>
+              <div class="feed-meta">
+                <span class="feed-time">2 min ago</span>
+                <span class="tag tag-adverse">⚠ Adverse</span>
+                <span class="tag tag-entity">pancreatitis</span>
+                <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:87%"></span></span>87%</span>
+              </div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-source src-x">𝕏</div>
+            <div class="feed-body">
+              <div class="feed-text"><em>Ozempic</em> gave me the worst <em>nausea</em> of my life. Week 4 and I can barely eat. Not worth it.</div>
+              <div class="feed-meta">
+                <span class="feed-time">8 min ago</span>
+                <span class="tag tag-neg">Negative</span>
+                <span class="tag tag-entity">nausea</span>
+                <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:74%"></span></span>74%</span>
+              </div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-source src-quora">Q</div>
+            <div class="feed-body">
+              <div class="feed-text">Anyone else experiencing <em>hair loss</em> on <em>semaglutide</em>? My hair has thinned noticeably after 2 months.</div>
+              <div class="feed-meta">
+                <span class="feed-time">21 min ago</span>
+                <span class="tag tag-neg">Negative</span>
+                <span class="tag tag-entity">hair loss</span>
+                <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:68%"></span></span>68%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SIGNAL FEED VIEW ── -->
+    <div class="view" id="view-feed">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Live Signal Feed — Ozempic Watch</div>
+            <div class="card-sub">All sources · Real-time · Filtered by keyword match</div>
+          </div>
+          <span class="badge badge-live">● Live</span>
+        </div>
+        <div class="tabs">
+          <div class="tab active">All (4,821)</div>
+          <div class="tab">⚠ Adverse (34)</div>
+          <div class="tab">Negative (2,987)</div>
+          <div class="tab">PII Flagged (3)</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-source src-reddit">r/</div>
+          <div class="feed-body">
+            <div class="feed-text">Been on <em>Ozempic</em> for 3 months. Now experiencing severe <em>pancreatitis</em> — hospitalized twice. Doctor says it may be connected to the medication.</div>
+            <div class="feed-meta">
+              <span class="feed-time">2 min ago · r/diabetes</span>
+              <span class="tag tag-adverse">⚠ Adverse Event</span>
+              <span class="tag tag-entity">pancreatitis</span>
+              <span class="tag tag-entity">Ozempic</span>
+              <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:87%"></span></span>87%</span>
+            </div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-source src-x">𝕏</div>
+          <div class="feed-body">
+            <div class="feed-text">3 weeks on <em>semaglutide</em> and the <em>nausea</em> is unbearable. Lost 6 pounds but I can't function at work. Is this normal??</div>
+            <div class="feed-meta">
+              <span class="feed-time">6 min ago · @user_handle</span>
+              <span class="tag tag-neg">Negative</span>
+              <span class="tag tag-entity">nausea</span>
+              <span class="tag tag-entity">semaglutide</span>
+              <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:78%"></span></span>78%</span>
+            </div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-source src-reddit">r/</div>
+          <div class="feed-body">
+            <div class="feed-text"><em>Ozempic</em> has been life-changing for my blood sugar. Down 18kg in 4 months. Some <em>nausea</em> early on but manageable now.</div>
+            <div class="feed-meta">
+              <span class="feed-time">14 min ago · r/loseit</span>
+              <span class="tag tag-pos">Positive</span>
+              <span class="tag tag-entity">weight loss</span>
+              <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:81%"></span></span>81%</span>
+            </div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-source src-x">𝕏</div>
+          <div class="feed-body">
+            <div class="feed-text">My doctor just diagnosed me with <em>gastroparesis</em> after 6 months on <em>Ozempic</em>. Filing an adverse event report today. Others should too.</div>
+            <div class="feed-meta">
+              <span class="feed-time">19 min ago</span>
+              <span class="tag tag-adverse">⚠ Adverse Event</span>
+              <span class="tag tag-entity">gastroparesis</span>
+              <span class="tag tag-entity">Ozempic</span>
+              <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:91%"></span></span>91%</span>
+            </div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-source src-quora">Q</div>
+          <div class="feed-body">
+            <div class="feed-text">Has anyone experienced severe <em>hair loss</em> after starting <em>Ozempic</em>? My dermatologist thinks it's telogen effluvium triggered by rapid weight loss.</div>
+            <div class="feed-meta">
+              <span class="feed-time">31 min ago · Quora</span>
+              <span class="tag tag-neg">Negative</span>
+              <span class="tag tag-entity">hair loss</span>
+              <span class="conf"><span class="conf-bar"><span class="conf-fill" style="width:65%"></span></span>65%</span>
+            </div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-source src-reddit">r/</div>
+          <div class="feed-body">
+            <div class="feed-text" style="color:#94A3B8; font-style:italic;">🔒 PII Detected — Post content redacted. Original contains name and phone number. Flagged for review.</div>
+            <div class="feed-meta">
+              <span class="feed-time">47 min ago · r/diabetes</span>
+              <span class="badge" style="background:#FEF3C7;color:#92400E;font-size:10px;padding:2px 7px;">⚠ PII Flagged</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NEW PROJECT VIEW ── -->
+    <div class="view" id="view-setup">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Create New Monitoring Project</div>
+            <div class="card-sub">Configure keywords, sources, and collection frequency</div>
+          </div>
+        </div>
+        <div class="setup-form">
+          <div class="form-group">
+            <div class="form-label">Project Name</div>
+            <input class="form-input" type="text" placeholder="e.g. Ozempic Side Effect Watch" value="Ozempic Watch">
+          </div>
+          <div class="form-group">
+            <div class="form-label">Keywords to Monitor</div>
+            <div class="keyword-wrap" id="kw-wrap">
+              <span class="kw-tag">Ozempic ×</span>
+              <span class="kw-tag">semaglutide ×</span>
+              <span class="kw-tag">nausea ×</span>
+              <span class="kw-tag">pancreatitis ×</span>
+              <span class="kw-tag">hair loss ×</span>
+              <input style="border:none;outline:none;font-size:12px;font-family:'DM Sans',sans-serif;min-width:120px;flex:1" placeholder="Add keyword, press Enter">
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Data Sources</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <label class="source-check">
+                <input type="checkbox" checked> <span class="source-check-label">𝕏 &nbsp;X / Twitter</span>
+                <span class="source-check-meta">via twitterapi.io</span>
+              </label>
+              <label class="source-check">
+                <input type="checkbox" checked> <span class="source-check-label">🔴 Reddit</span>
+                <span class="source-check-meta">Pushshift API</span>
+              </label>
+              <label class="source-check">
+                <input type="checkbox"> <span class="source-check-label">🔷 Quora</span>
+                <span class="source-check-meta">Web crawler</span>
+              </label>
+              <label class="source-check">
+                <input type="checkbox"> <span class="source-check-label">✦ &nbsp;Custom Forum (AI Onboarding)</span>
+                <span class="source-check-meta">Add any URL →</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Collection Frequency</div>
+            <div class="latency-btns">
+              <button class="lat-btn sel" onclick="selLat(this)">Real-time</button>
+              <button class="lat-btn" onclick="selLat(this)">Daily</button>
+              <button class="lat-btn" onclick="selLat(this)">Weekly</button>
+            </div>
+          </div>
+          <button class="submit-btn" onclick="showView('dashboard')">🚀 Launch Project</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AGENTIC SOURCE VIEW ── -->
+    <div class="view" id="view-agent">
+      <div class="agent-panel">
+        <div class="agent-title">✦ AI-Powered Source Onboarding</div>
+        <div class="agent-sub">Paste any forum or community URL. Our AI agent will inspect, configure, and add it automatically.</div>
+        <div class="agent-input-row">
+          <input class="agent-input" id="agent-url" type="text" placeholder="https://patientslikeme.com/conditions/ozempic" value="https://patientslikeme.com/conditions/ozempic">
+          <button class="agent-btn" onclick="runAgent()">Analyse & Add →</button>
+        </div>
+        <div class="agent-steps" id="agent-steps">
+          <div class="agent-step" id="step0"><span class="step-icon">○</span> Fetch and inspect page structure</div>
+          <div class="agent-step" id="step1"><span class="step-icon">○</span> Identify post containers, titles, timestamps</div>
+          <div class="agent-step" id="step2"><span class="step-icon">○</span> Generate crawler configuration (CSS selectors)</div>
+          <div class="agent-step" id="step3"><span class="step-icon">○</span> Run test extraction and validate quality</div>
+          <div class="agent-step" id="step4"><span class="step-icon">○</span> Add source to project — ready to monitor</div>
+        </div>
+      </div>
+
+      <div class="card" id="agent-result" style="display:none">
+        <div class="card-header">
+          <div class="card-title" style="color:var(--teal)">✓ Source Added Successfully</div>
+          <span class="badge badge-live">Live</span>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;color:var(--gray600)">PatientsLikeMe — Ozempic Community has been added as a monitored source.</div>
+          <div style="background:var(--gray50);border:1px solid var(--gray200);border-radius:7px;padding:12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--gray600);line-height:1.7">
+            <span style="color:var(--blue-light)">source_name:</span> PatientsLikeMe Ozempic<br>
+            <span style="color:var(--blue-light)">post_selector:</span> .condition-report-card<br>
+            <span style="color:var(--blue-light)">title_selector:</span> .report-title h3<br>
+            <span style="color:var(--blue-light)">body_selector:</span> .report-body p<br>
+            <span style="color:var(--blue-light)">timestamp_selector:</span> .report-date time[datetime]<br>
+            <span style="color:var(--blue-light)">posts_found:</span> 1,247<br>
+            <span style="color:var(--green)">status:</span> ✓ validated
+          </div>
+          <button class="submit-btn" style="width:fit-content" onclick="showView('dashboard')">Go to Dashboard →</button>
+        </div>
+      </div>
+
+      <!-- Explainer below -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">How it works</div></div>
+        <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+            <div><div style="font-size:12px;font-weight:600;margin-bottom:2px">You paste a URL</div><div style="font-size:12px;color:var(--gray600)">Any public forum, community, or patient platform. No technical details needed.</div></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+            <div><div style="font-size:12px;font-weight:600;margin-bottom:2px">AI inspects the page</div><div style="font-size:12px;color:var(--gray600)">The agent fetches the site, analyses its HTML structure, and identifies where posts, titles, timestamps and authors live.</div></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+            <div><div style="font-size:12px;font-weight:600;margin-bottom:2px">Config is auto-generated & tested</div><div style="font-size:12px;color:var(--gray600)">A complete crawler configuration is created, a test run is done, and extraction quality is validated automatically.</div></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">✓</div>
+            <div><div style="font-size:12px;font-weight:600;margin-bottom:2px;color:var(--teal)">New source is live in under 5 minutes</div><div style="font-size:12px;color:var(--gray600)">No developer. No code. Just a URL.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  // Clock
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString('en-IN', {hour12:false});
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Navigation
+  const views = ['dashboard','feed','setup','agent'];
+  const titles = {
+    dashboard: 'Ozempic Watch — Dashboard',
+    feed: 'Ozempic Watch — Signal Feed',
+    setup: 'Create New Project',
+    agent: 'AI Source Onboarding'
+  };
+  const badges = {
+    dashboard: {text:'⚠ 2 Safety Signals', cls:'badge-alert'},
+    feed: {text:'● Live', cls:'badge-live'},
+    setup: {text:'', cls:''},
+    agent: {text:'✦ Agentic', cls:'badge-warn'}
+  };
+
+  function showView(v) {
+    views.forEach(id => {
+      document.getElementById('view-'+id).classList.toggle('active', id===v);
+    });
+    document.getElementById('page-title').textContent = titles[v];
+    const b = document.getElementById('alert-badge');
+    b.textContent = badges[v].text;
+    b.className = 'badge ' + badges[v].cls;
+    b.style.display = badges[v].text ? '' : 'none';
+
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const map = {dashboard:0, feed:1, setup:2, agent:3};
+    document.querySelectorAll('.nav-item')[map[v]]?.classList.add('active');
+  }
+
+  // Latency selection
+  function selLat(btn) {
+    document.querySelectorAll('.lat-btn').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+  }
+
+  // Agent demo
+  let agentRunning = false;
+  function runAgent() {
+    if (agentRunning) return;
+    agentRunning = true;
+    document.getElementById('agent-result').style.display = 'none';
+
+    const steps = [
+      {delay:600, icon:'⟳', cls:'running'},
+      {delay:1600, icon:'⟳', cls:'running'},
+      {delay:2800, icon:'⟳', cls:'running'},
+      {delay:4000, icon:'⟳', cls:'running'},
+      {delay:5400, icon:'⟳', cls:'running'},
+    ];
+    const doneDelay = [1400, 2600, 3800, 5200, 6800];
+
+    // Reset
+    for (let i=0;i<5;i++) {
+      const el = document.getElementById('step'+i);
+      el.className = 'agent-step';
+      el.querySelector('.step-icon').outerHTML = '<span class="step-icon">○</span>';
+    }
+
+    steps.forEach((s, i) => {
+      setTimeout(() => {
+        const el = document.getElementById('step'+i);
+        el.className = 'agent-step running';
+        el.innerHTML = `<span class="step-icon"><div class="spinner"></div></span> ${el.textContent.trim()}`;
+      }, s.delay);
+      setTimeout(() => {
+        const el = document.getElementById('step'+i);
+        el.className = 'agent-step done';
+        const txt = el.textContent.trim();
+        el.innerHTML = `<span class="step-icon">✓</span> ${txt}`;
+        if (i === 4) {
+          setTimeout(() => {
+            document.getElementById('agent-result').style.display = 'block';
+            agentRunning = false;
+          }, 400);
+        }
+      }, doneDelay[i]);
+    });
+  }
+
+  showView('dashboard');
+</script>
+</body>
+</html>
